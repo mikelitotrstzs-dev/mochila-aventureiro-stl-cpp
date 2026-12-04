@@ -92,11 +92,13 @@ void Interface::resumo() const {
 }
 void Interface::executar() {
     saida_ << "Mochila do Aventureiro\n";
+    bool podeSalvar = true;
     if (!caminhoDados_.empty()) {
         try {
             arquivo_.carregar(inventario_, caminhoDados_);
         } catch (const std::exception& erro) {
             saida_ << "Erro ao carregar dados: " << erro.what() << "\n";
+            podeSalvar = false;
         }
     }
     int opcao;
@@ -115,13 +117,15 @@ void Interface::executar() {
             for (const std::string& evento : inventario_.historico()) saida_ << evento << "\n";
         }
     }
-    if (!caminhoDados_.empty()) {
+    if (!caminhoDados_.empty() && podeSalvar) {
         try {
             arquivo_.salvar(inventario_, caminhoDados_);
             saida_ << "Dados salvos em " << caminhoDados_ << ".\n";
         } catch (const std::exception& erro) {
             saida_ << "Erro ao salvar dados: " << erro.what() << "\n";
         }
+    } else if (!caminhoDados_.empty()) {
+        saida_ << "Dados nao salvos para preservar o arquivo original.\n";
     }
     saida_ << "Encerrado.\n";
 }
