@@ -102,6 +102,7 @@ void Arquivo::carregar(Inventario& inventario, const std::string& caminho) const
     Inventario carregado;
     std::string linha;
     std::vector<std::string> campos;
+    std::vector<std::string> historico;
     std::size_t numeroLinha = 0;
     bool encontrouPersonagem = false;
     int vida = 50;
@@ -153,7 +154,7 @@ void Arquivo::carregar(Inventario& inventario, const std::string& caminho) const
         } else if (campos[0] == "H") {
             exigirCampos(campos, 2, numeroLinha);
             exigir(!campos[1].empty(), numeroLinha, "evento vazio.");
-            carregado.restaurarHistorico(campos[1]);
+            historico.push_back(campos[1]);
         } else if (campos[0] == "C") {
             exigirCampos(campos, 3, numeroLinha);
             exigir(!encontrouPersonagem, numeroLinha, "registro do personagem repetido.");
@@ -165,6 +166,8 @@ void Arquivo::carregar(Inventario& inventario, const std::string& caminho) const
         }
     }
     if (entrada.bad()) throw std::runtime_error("Falha ao ler o arquivo: " + caminho);
+    carregado.limparHistorico();
+    for (const std::string& evento : historico) carregado.restaurarHistorico(evento);
     if (encontrouPersonagem) {
         exigir(vida <= Personagem::VIDA_MAXIMA, numeroLinha, "vida fora do limite.");
         exigir(equipamentoAtivo == 0 ||
