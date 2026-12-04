@@ -140,15 +140,7 @@ dados e abre o sistema outra vez para conferir o inventário carregado.
 
 ## Evolução
 
-### Arquivo
-- O que pedi à IA:
-- O que encontrei ao ler o código (ela fez o que pedi? algo veio diferente?):
-
-### Exceções
-- O que pedi à IA:
-- O que encontrei ao ler o código (onde lança, onde trata, o que aparece):
-
-### Revisão
-- O que a IA apontou e os dois problemas que corrigi:
-- Um problema apontado que não corrigi, e por quê (ou algo que a IA apontou errado):
-
+Foi acrescentado salvamento e carregamento do inventário, vida, equipamento ativo e histórico. Se o arquivo de dados não existir, o sistema começa vazio.
+Adicionado exceções para erros ao coletar e descartar itens, com tratamento no menu.
+Criado cenários para entrada inválida, início sem arquivo e persistência entre execuções.
+Corrigido problemas encontrados na revisão: o histórico duplicava ao carregar; uma falha de leitura podia sobrescrever o arquivo; e nomes com ; podiam quebrar o formato dos registros.
