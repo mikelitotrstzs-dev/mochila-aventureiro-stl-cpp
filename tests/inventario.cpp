@@ -13,7 +13,14 @@ bool falhaDescarte(Inventario& inventario, int codigo, int quantidade) {
     catch (const std::invalid_argument&) { return true; }
     return false;
 }
+bool nomeComSeparadorRejeitado(const std::string& nome) {
+    try { Pocao invalida(1, nome, 1, 1); }
+    catch (const std::invalid_argument&) { return true; }
+    return false;
+}
 int main() {
+    assert(nomeComSeparadorRejeitado("Nome;separado"));
+    assert(nomeComSeparadorRejeitado("Nome\nquebrado"));
     Personagem equipado;
     equipado.equipar(99, 5);
     bool rejeitou = false;

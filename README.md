@@ -96,7 +96,8 @@ aparecem no menu. Para usar outro caminho, passe-o como argumento:
 ./sistema dados_teste.txt
 ```
 
-O nome padrão é ignorado pelo Git. Entradas inválidas no menu são rejeitadas;
+O nome padrão é ignorado pelo Git. Nomes de itens não podem conter `;` ou
+quebras de linha, para manter o formato. Entradas inválidas no menu são rejeitadas;
 falhas ao coletar ou descartar itens são tratadas com exceções e o programa
 continua em execução.
 

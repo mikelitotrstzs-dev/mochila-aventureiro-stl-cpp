@@ -34,8 +34,9 @@ bool Interface::lerNome(std::string& nome) {
         saida_ << "Nome: ";
         if (!std::getline(entrada_, linha)) return false;
         nome = aparar(linha);
-        if (!nome.empty() && nome.size() <= 60) return true;
-        saida_ << "Nome invalido. Use de 1 a 60 caracteres.\n";
+        if (!nome.empty() && nome.size() <= 60 &&
+            nome.find_first_of(";\r\n") == std::string::npos) return true;
+        saida_ << "Nome invalido. Use de 1 a 60 caracteres e nao use ;.\n";
     }
 }
 bool Interface::cadastrar(bool pocao) {
