@@ -17,5 +17,7 @@ public:
     int equipamento() const;
     bool curar(int pontos);
     bool equipar(int codigo, int bonus);
+    void restaurarVida(int vida);
 };
 #endif
+

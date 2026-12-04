@@ -3,6 +3,16 @@
 #include <climits>
 #include <algorithm>
 #include <stdexcept>
+bool falhaColeta(Inventario& inventario, int codigo, int quantidade) {
+    try { inventario.coletar(codigo, quantidade); }
+    catch (const std::invalid_argument&) { return true; }
+    return false;
+}
+bool falhaDescarte(Inventario& inventario, int codigo, int quantidade) {
+    try { inventario.descartar(codigo, quantidade); }
+    catch (const std::invalid_argument&) { return true; }
+    return false;
+}
 int main() {
     Personagem equipado;
     equipado.equipar(99, 5);
@@ -14,18 +24,18 @@ int main() {
     assert(mochila.listar().empty() && mochila.categorias().empty());
     assert(mochila.buscar(999) == nullptr);
     assert(!mochila.usar(999).sucesso);
-    assert(!mochila.coletar(999, 1).sucesso);
-    assert(!mochila.descartar(999, 1).sucesso);
+    assert(falhaColeta(mochila, 999, 1));
+    assert(falhaDescarte(mochila, 999, 1));
     assert(mochila.historico().empty());
     assert(mochila.cadastrar(Pocao(1, "Z Cura", 100, 30)).sucesso);
     assert(mochila.cadastrar(Equipamento(2, "A Espada", 2000, 15)).sucesso);
     assert(!mochila.cadastrar(Equipamento(1, "Duplicado", 1, 1)).sucesso);
     assert(mochila.coletar(1, 2).sucesso);
     assert(mochila.pesoTotal() == 2300);
-    assert(!mochila.coletar(1, INT_MAX).sucesso);
-    assert(!mochila.coletar(1, -1).sucesso);
-    assert(!mochila.coletar(1, 0).sucesso);
-    assert(!mochila.coletar(2, 10).sucesso);
+    assert(falhaColeta(mochila, 1, INT_MAX));
+    assert(falhaColeta(mochila, 1, -1));
+    assert(falhaColeta(mochila, 1, 0));
+    assert(falhaColeta(mochila, 2, 10));
     assert(mochila.usar(1).sucesso && mochila.personagem().vida() == 80);
     assert(mochila.usar(1).sucesso && mochila.personagem().vida() == 100);
     const std::size_t eventos = mochila.historico().size();
@@ -33,8 +43,9 @@ int main() {
     assert(mochila.historico().size() == eventos);
     assert(mochila.usar(2).sucesso && mochila.personagem().ataque() == 25);
     assert(!mochila.usar(2).sucesso);
-    assert(!mochila.descartar(2, 1).sucesso);
-    assert(!mochila.descartar(1, 2).sucesso);
+    assert(falhaDescarte(mochila, 2, 1));
+    assert(falhaDescarte(mochila, 1, 2));
+    assert(falhaDescarte(mochila, 999, 1));
     assert(mochila.listar().front().codigo() == 2);
     assert(mochila.categorias().size() == 2);
     std::vector<ResumoItem> itens = mochila.listar();
@@ -57,6 +68,7 @@ int main() {
     assert(limite.pesoTotal() == 0 && limite.categorias().empty());
     assert(limite.cadastrar(Pocao(1, "Leve", 1, 1)).sucesso);
     assert(limite.coletar(1, 999).sucesso);
-    assert(!limite.coletar(1, 1).sucesso);
+    assert(falhaColeta(limite, 1, 1));
     assert(limite.buscar(1)->quantidade() == 1000);
 }
+

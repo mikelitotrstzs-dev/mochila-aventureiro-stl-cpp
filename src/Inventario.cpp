@@ -58,11 +58,11 @@ Resultado<int> Inventario::cadastrar(const Equipamento& item) {
 }
 Resultado<int> Inventario::coletar(int codigo, int quantidade) {
     Item* item = buscarMutavel(codigo);
-    if (!item) return Resultado<int>(false, "Codigo inexistente.", 0);
+    if (!item) throw std::invalid_argument("Codigo inexistente.");
     if (quantidade < 1 || quantidade > MAX_QUANTIDADE - item->quantidade())
-        return Resultado<int>(false, "Quantidade invalida ou limite de 1000 excedido.", 0);
+        throw std::invalid_argument("Quantidade invalida ou limite de 1000 excedido.");
     if (!cabe(item->peso(), quantidade))
-        return Resultado<int>(false, "Capacidade excedida.", 0);
+        throw std::invalid_argument("Capacidade excedida.");
     item->definirQuantidade(item->quantidade() + quantidade);
     return registrar("Coleta", codigo, quantidade);
 }
@@ -82,11 +82,11 @@ Resultado<int> Inventario::usar(int codigo) {
 }
 Resultado<int> Inventario::descartar(int codigo, int quantidade) {
     Item* item = buscarMutavel(codigo);
-    if (!item) return Resultado<int>(false, "Codigo inexistente.", 0);
+    if (!item) throw std::invalid_argument("Codigo inexistente.");
     if (quantidade < 1 || quantidade > item->quantidade())
-        return Resultado<int>(false, "Quantidade invalida ou insuficiente.", 0);
+        throw std::invalid_argument("Quantidade invalida ou insuficiente.");
     if (personagem_.equipamento() == codigo)
-        return Resultado<int>(false, "Equipamento ativo: troque antes de descartar.", 0);
+        throw std::invalid_argument("Equipamento ativo: troque antes de descartar.");
     const int restante = item->quantidade() - quantidade;
     if (restante > 0) item->definirQuantidade(restante);
     else {
@@ -110,3 +110,24 @@ std::set<std::string> Inventario::categorias() const {
 }
 const std::list<std::string>& Inventario::historico() const { return historico_; }
 const Personagem& Inventario::personagem() const { return personagem_; }
+const std::map<int, Pocao>& Inventario::pocoes() const { return pocoes_; }
+const std::map<int, Equipamento>& Inventario::equipamentos() const { return equipamentos_; }
+void Inventario::restaurarHistorico(const std::string& evento) {
+    historico_.push_back(evento);
+}
+void Inventario::limparHistorico() { historico_.clear(); }
+void Inventario::restaurarEstado(int vida, int codigoEquipamento) {
+    if (vida < 0 || vida > Personagem::VIDA_MAXIMA || codigoEquipamento < 0)
+        throw std::invalid_argument("Estado do personagem invalido.");
+    std::map<int, Equipamento>::const_iterator equipamento = equipamentos_.end();
+    if (codigoEquipamento != 0) {
+        equipamento = equipamentos_.find(codigoEquipamento);
+        if (equipamento == equipamentos_.end())
+            throw std::invalid_argument("Equipamento ativo nao encontrado.");
+    }
+    personagem_.restaurarVida(vida);
+    if (equipamento != equipamentos_.end() &&
+        !personagem_.equipar(codigoEquipamento, equipamento->second.bonus()))
+        throw std::invalid_argument("Nao foi possivel restaurar o equipamento ativo.");
+}
+

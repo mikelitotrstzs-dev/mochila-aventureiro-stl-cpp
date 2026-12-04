@@ -1,7 +1,7 @@
 CXX ?= g++ 
 CXXFLAGS ?= -std=c++11 -Wall -Wextra -pedantic
 CPPFLAGS ?= -Iinclude
-DOMAIN := src/Item.cpp src/Personagem.cpp src/Pocao.cpp src/Equipamento.cpp src/ResumoItem.cpp src/Inventario.cpp
+DOMAIN := src/Item.cpp src/Personagem.cpp src/Pocao.cpp src/Equipamento.cpp src/ResumoItem.cpp src/Inventario.cpp src/Arquivo.cpp
 SOURCES := $(DOMAIN) src/Interface.cpp
 HEADERS := $(wildcard include/*.hpp)
 
@@ -24,3 +24,4 @@ sanitize:
 clean:
 	rm -f sistema sistema.exe
 	rm -rf build
+

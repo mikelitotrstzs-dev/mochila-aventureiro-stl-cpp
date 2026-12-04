@@ -1,7 +1,8 @@
 # Mochila do Aventureiro
 
-Projeto da Unidade 2 de Linguagem de Programação I: inventário de RPG em
-**C++11**, com STL, herança e interface de texto. Usa somente a biblioteca padrão.
+Projeto iniciado na Unidade 2 e evoluído como trabalho final da Unidade 3 de
+Linguagem de Programação I: inventário de RPG em **C++11**, com STL, herança,
+interface de texto, persistência em arquivo e tratamento de erros.
 O auxílio de IA ocorreu no desenvolvimento; o executável não contém modelo de
 aprendizado de máquina, não usa API, não requer chave e funciona offline.
 
@@ -77,9 +78,27 @@ O personagem começa com vida 50/100 e ataque base 10. A capacidade é 20000 g;
 quantidades vão de 1 a 1000 por código. Poções são consumidas só quando curam.
 Um único equipamento fica ativo, e a troca substitui o bônus. Não se descarta
 item ativo. Cadastro duplicado e erros de regra não alteram o estado.
-Dados não são salvos entre execuções. Todos os exemplos são fictícios.
+Inventário, vida, equipamento ativo e histórico são salvos entre execuções em
+`dados_mochila.txt`. Todos os exemplos são fictícios.
 Nomes são limitados a 60 bytes de `std::string` (ASCII corresponde a 60 caracteres);
 a ordenação é lexicográfica por bytes, sem colação específica do português.
+
+## Persistência e exceções
+
+A classe `Arquivo`, em `include/Arquivo.hpp` e `src/Arquivo.cpp`, cuida da
+leitura e da escrita. Cada poção ou equipamento ocupa uma linha com campos
+separados por `;`. Os registros começam com `P` (poção), `E` (equipamento),
+`H` (evento do histórico) ou `C` (vida e código do equipamento ativo). Se o arquivo ainda não existe, o
+programa começa vazio. Ao sair, ele salva os dados; erros de leitura ou escrita
+aparecem no menu. Para usar outro caminho, passe-o como argumento:
+
+```bash
+./sistema dados_teste.txt
+```
+
+O nome padrão é ignorado pelo Git. Entradas inválidas no menu são rejeitadas;
+falhas ao coletar ou descartar itens são tratadas com exceções e o programa
+continua em execução.
 
 ## Onde uso a STL
 
@@ -114,5 +133,21 @@ seguir, mas a IA ajudou em grande parte.
 
 ## Verificação e estudo
 
-`make test` executa três suites de testes C++ com assert habilitado e três
-cenários de console.  e o histórico mantém descrição antes do código e commits por etapa.
+`make test` executa três suites de testes C++ com assert habilitado e os
+cenários de console. O cenário de persistência inicia sem arquivo, salva os
+dados e abre o sistema outra vez para conferir o inventário carregado.
+
+## Evolução
+
+### Arquivo
+- O que pedi à IA:
+- O que encontrei ao ler o código (ela fez o que pedi? algo veio diferente?):
+
+### Exceções
+- O que pedi à IA:
+- O que encontrei ao ler o código (onde lança, onde trata, o que aparece):
+
+### Revisão
+- O que a IA apontou e os dois problemas que corrigi:
+- Um problema apontado que não corrigi, e por quê (ou algo que a IA apontou errado):
+

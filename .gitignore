@@ -1,5 +1,6 @@
 sistema
 sistema.exe 
+dados_mochila.txt
 *.o
 *.db
 .DS_Store
@@ -7,3 +8,4 @@ build/
 *.d
 *.gcda
 *.gcno
+

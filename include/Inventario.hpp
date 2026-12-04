@@ -28,6 +28,11 @@ public:
     Resultado<int> coletar(int codigo, int quantidade);
     Resultado<int> usar(int codigo);
     Resultado<int> descartar(int codigo, int quantidade);
+    void restaurarEstado(int vida, int codigoEquipamento);
+    void restaurarHistorico(const std::string& evento);
+    void limparHistorico();
+    const std::map<int, Pocao>& pocoes() const;
+    const std::map<int, Equipamento>& equipamentos() const;
     // Retorno não proprietário: não liberar; inválido ao remover o item/dono.
     const Item* buscar(int codigo) const;
     std::vector<ResumoItem> listar() const;
@@ -37,3 +42,4 @@ public:
     int pesoTotal() const;
 };
 #endif
+

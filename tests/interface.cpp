@@ -5,7 +5,7 @@
 std::string executar(const std::string& roteiro) {
     std::istringstream entrada(roteiro);
     std::ostringstream saida;
-    Interface interface(entrada, saida);
+    Interface interface(entrada, saida, "");
     interface.executar();
     return saida.str();
 }
@@ -24,3 +24,4 @@ int main() {
     assert(feliz.find("Vida: 80/100 | Ataque: 10 | Peso: 200/20000 g") != std::string::npos);
     assert(feliz.find("1 | Pocao pequena | Pocao | 100 g | qtd=2") != std::string::npos);
 }
+

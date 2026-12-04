@@ -24,3 +24,9 @@ bool Personagem::equipar(int codigo, int bonus) {
     bonus_ = bonus;
     return true;
 }
+void Personagem::restaurarVida(int vida) {
+    if (vida < 0 || vida > VIDA_MAXIMA)
+        throw std::invalid_argument("Vida fora do intervalo permitido.");
+    vida_ = vida;
+}
+

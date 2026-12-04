@@ -7,8 +7,10 @@ std::ostream& operator<<(std::ostream& saida, const ResumoItem& item) {
     return saida << item.codigo() << " | " << item.nome() << " | " << item.categoria()
                  << " | " << item.peso() << " g | qtd=" << item.quantidade();
 }
-Interface::Interface(std::istream& entrada, std::ostream& saida)
-    : inventario_(), entrada_(entrada), saida_(saida) {}
+Interface::Interface(std::istream& entrada, std::ostream& saida,
+                     const std::string& caminhoDados)
+    : inventario_(), arquivo_(), caminhoDados_(caminhoDados),
+      entrada_(entrada), saida_(saida) {}
 bool Interface::lerInteiro(const std::string& rotulo, int minimo, int maximo, int& valor) {
     std::string linha;
     while (true) {
@@ -48,7 +50,7 @@ bool Interface::cadastrar(bool pocao) {
             ? inventario_.cadastrar(Pocao(codigo, nome, peso, efeito))
             : inventario_.cadastrar(Equipamento(codigo, nome, peso, efeito));
         saida_ << (resultado.sucesso ? "OK: " : "Erro: ") << resultado.mensagem << "\n";
-    } catch (const std::invalid_argument& erro) {
+    } catch (const std::exception& erro) {
         saida_ << "Erro: " << erro.what() << "\n";
     }
     return true;
@@ -64,11 +66,15 @@ bool Interface::operar(int opcao) {
     }
     if ((opcao == 3 || opcao == 5) &&
         !lerInteiro("Quantidade", 1, 1000, quantidade)) return false;
-    Resultado<int> resultado(false, "Opcao invalida.", 0);
-    if (opcao == 3) resultado = inventario_.coletar(codigo, quantidade);
-    if (opcao == 4) resultado = inventario_.usar(codigo);
-    if (opcao == 5) resultado = inventario_.descartar(codigo, quantidade);
-    saida_ << (resultado.sucesso ? "OK: " : "Erro: ") << resultado.mensagem << "\n";
+    try {
+        Resultado<int> resultado(false, "Opcao invalida.", 0);
+        if (opcao == 3) resultado = inventario_.coletar(codigo, quantidade);
+        if (opcao == 4) resultado = inventario_.usar(codigo);
+        if (opcao == 5) resultado = inventario_.descartar(codigo, quantidade);
+        saida_ << (resultado.sucesso ? "OK: " : "Erro: ") << resultado.mensagem << "\n";
+    } catch (const std::exception& erro) {
+        saida_ << "Erro: " << erro.what() << "\n";
+    }
     return true;
 }
 void Interface::listar() const {
@@ -86,6 +92,13 @@ void Interface::resumo() const {
 }
 void Interface::executar() {
     saida_ << "Mochila do Aventureiro\n";
+    if (!caminhoDados_.empty()) {
+        try {
+            arquivo_.carregar(inventario_, caminhoDados_);
+        } catch (const std::exception& erro) {
+            saida_ << "Erro ao carregar dados: " << erro.what() << "\n";
+        }
+    }
     int opcao;
     bool continuar = true;
     while (continuar) {
@@ -102,5 +115,14 @@ void Interface::executar() {
             for (const std::string& evento : inventario_.historico()) saida_ << evento << "\n";
         }
     }
+    if (!caminhoDados_.empty()) {
+        try {
+            arquivo_.salvar(inventario_, caminhoDados_);
+            saida_ << "Dados salvos em " << caminhoDados_ << ".\n";
+        } catch (const std::exception& erro) {
+            saida_ << "Erro ao salvar dados: " << erro.what() << "\n";
+        }
+    }
     saida_ << "Encerrado.\n";
 }
+
